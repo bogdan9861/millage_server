@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE `Car` ADD COLUMN `avgConsumption` DOUBLE NOT NULL DEFAULT 0;

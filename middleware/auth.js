@@ -11,7 +11,7 @@ const auth = async (req, res, next) => {
         id: decoded.id,
       },
       include: {
-        drivers: true,
+        cars: true,
       },
     });
 

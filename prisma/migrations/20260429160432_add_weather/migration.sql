@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE `Trip` ADD COLUMN `weather` ENUM('SUNNY', 'CLOUDY', 'RAINY', 'SNOWY') NOT NULL DEFAULT 'SUNNY';

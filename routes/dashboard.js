@@ -4,8 +4,7 @@ const router = express.Router();
 const fileMiddleware = require("../middleware/file");
 const { auth } = require("../middleware/auth");
 const { getDashboard } = require("../controllers/dashboard");
-const { admin } = require("../middleware/admin");
 
-router.get("/", auth, admin, getDashboard);
+router.get("/", auth, getDashboard);
 
 module.exports = router;

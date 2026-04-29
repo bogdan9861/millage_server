@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE `Trip` ADD COLUMN `roadType` ENUM('CITY', 'MOTORWAY', 'MIXED') NOT NULL DEFAULT 'CITY';

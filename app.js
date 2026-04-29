@@ -4,6 +4,23 @@ const logger = require("morgan");
 const path = require("path");
 require("dotenv").config();
 
+const cron = require("node-cron");
+const {
+  checkMaintenanceNotifications,
+} = require("./controllers/notifications");
+
+cron.schedule("0 9 * * *", async () => {
+  console.log("Запуск проверки технического обслуживания...");
+  const req = {};
+  const res = {
+    status: (code) => ({
+      json: (data) => console.log(`Status ${code}:`, data),
+    }),
+  };
+
+  await checkMaintenanceNotifications(req, res);
+});
+
 const {
   startMaintenanceScheduler,
 } = require("./scheduler/maintenance.scheduler");
@@ -24,9 +41,9 @@ app.use("/public", express.static(path.join(__dirname, "public")));
 
 app.use("/api/users", require("./routes/users"));
 app.use("/api/cars", require("./routes/cars"));
-app.use("/api/drivers", require("./routes/drivers"));
-app.use("/api/reports", require("./routes/reports"));
+app.use("/api/trips", require("./routes/trips"));
+app.use("/api/fuel", require("./routes/fuelExpences"));
 app.use("/api/notifications", require("./routes/notifications"));
-app.use("/api/dashboard", require("./routes/dashboard"));
+app.use("/api/statistics", require("./routes/statistics"));
 
 module.exports = app;

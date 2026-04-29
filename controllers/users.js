@@ -6,9 +6,9 @@ const jwt = require("jsonwebtoken");
 
 const register = async (req, res) => {
   try {
-    const { email, password, firstName, lastName } = req.body;
+    const { email, password, name } = req.body;
 
-    if (!email || !password || !firstName || !lastName) {
+    if (!email || !password || !name) {
       return res.status(400).json({ message: "All fields are required" });
     }
 
@@ -20,7 +20,7 @@ const register = async (req, res) => {
 
     if (isExist) {
       return res.status(409).json({
-        message: "User already exist",
+        message: "Пользователь с таким E-mail существует",
       });
     }
 
@@ -29,8 +29,7 @@ const register = async (req, res) => {
 
     const user = await prisma.user.create({
       data: {
-        firstName,
-        lastName,
+        name,
         email,
         password: hashedPassword,
       },
@@ -70,7 +69,7 @@ const login = async (req, res) => {
     });
 
     if (!user) {
-      return res.status(404).json({ message: "User not found" });
+      return res.status(404).json({ message: "Не верный логин или пароль" });
     }
 
     const isPasswordCorrect = await bcrypt.compare(password, user.password);
@@ -82,7 +81,7 @@ const login = async (req, res) => {
     if (user && isPasswordCorrect) {
       res.status(200).json({ ...user, token });
     } else {
-      res.status(400).json({ message: "Incorrect login data" });
+      res.status(400).json({ message: "Не верный логин или пароль" });
     }
   } catch (error) {
     console.log(error);
@@ -101,15 +100,14 @@ const current = async (req, res) => {
 
 const edit = async (req, res) => {
   try {
-    const { firstName, lastName, email } = req.body;
+    const { name, email } = req.body;
 
     const user = await prisma.user.update({
       where: {
         id: req.user.id,
       },
       data: {
-        firstName: firstName || req.user.firstName,
-        lastName: lastName || req.user.lastName,
+        name: name || req.user.name,
         email: email || req.user.email,
       },
     });
@@ -117,28 +115,6 @@ const edit = async (req, res) => {
     res.status(200).json(user);
   } catch (error) {
     console.log(error);
-    res.status(500).json({ message: "Unknown server error" });
-  }
-};
-
-const getDrivers = async (req, res) => {
-  try {
-    const drivers = await prisma.driverToAdmin.findMany({
-      where: {
-        adminId: req.user.id,
-      },
-      include: {
-        driver: {
-          select: {
-            cars: true,
-            user: true,
-          },
-        },
-      },
-    });
-
-    res.status(200).json(drivers);
-  } catch (error) {
     res.status(500).json({ message: "Unknown server error" });
   }
 };
@@ -180,6 +156,5 @@ module.exports = {
   login,
   current,
   edit,
-  getDrivers,
   changePassword,
 };

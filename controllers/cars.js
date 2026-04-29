@@ -3,7 +3,14 @@ const uploadFile = require("../utlls/uploadFile");
 
 const createCar = async (req, res) => {
   try {
-    const { name, number, year, driverId } = req.body;
+    const {
+      name,
+      number,
+      millage,
+      lastMaintanceDate,
+      nextMaintance,
+      consumption,
+    } = req.body;
     const file = req.file;
 
     const isExist = await prisma.car.findFirst({
@@ -24,9 +31,10 @@ const createCar = async (req, res) => {
         data: {
           name,
           number,
-          year,
-          driverId,
-          imageUrl: url,
+          millage: Number(millage),
+          lastMaintanceDate,
+          nextMaintance,
+          consumption: Number(consumption),
           userId: req.user.id,
         },
       });
@@ -52,7 +60,14 @@ const createCar = async (req, res) => {
 
 const editCar = async (req, res) => {
   try {
-    const { name, number, year, driverId, status } = req.body;
+    const {
+      name,
+      number,
+      millage,
+      lastMaintanceDate,
+      nextMaintance,
+      consumption,
+    } = req.body;
     const { id } = req.params;
     const file = req.file;
 
@@ -76,10 +91,10 @@ const editCar = async (req, res) => {
         data: {
           name: name || car.name,
           number: number || car.number,
-          year: year || car.year,
-          driverId: driverId || car.driverId,
-          status: status || car.status,
-          imageUrl: url || car.imageUrl,
+          millage: Number(millage) || car.millage,
+          lastMaintanceDate: lastMaintanceDate || car.lastMaintanceDate,
+          nextMaintance: nextMaintance || car.nextMaintance,
+          consumption: Number(consumption) || car.consumption,
         },
       });
 
@@ -120,42 +135,16 @@ const getCars = async (req, res) => {
       where: {
         userId: req.user.id,
       },
+      include: {
+        trips: true,
+        fuelExpencess: true,
+      },
     });
 
     res.status(200).json(cars);
   } catch (error) {
-    res.status(500).json({ message: "Unknown server error" });
-  }
-};
+    console.log(error);
 
-const chenageCarStatus = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { status } = req.body;
-
-    const car = await prisma.car.findFirst({
-      where: {
-        id,
-      },
-    });
-
-    if (!car) {
-      return res
-        .status(404)
-        .json({ message: "Could not find car with specified id" });
-    }
-
-    const updatedCar = await prisma.car.update({
-      where: {
-        id,
-      },
-      data: {
-        status,
-      },
-    });
-
-    return res.status(200).json(updatedCar);
-  } catch (error) {
     res.status(500).json({ message: "Unknown server error" });
   }
 };
@@ -165,5 +154,4 @@ module.exports = {
   editCar,
   removeCar,
   getCars,
-  chenageCarStatus,
 };

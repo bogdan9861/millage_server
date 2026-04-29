@@ -7,98 +7,96 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum CarStatues {
-  READY
-  BUSY
-  MAINTANCE
+enum routeType {
+  CITY
+  MOTORWAY
+  MIXED
 }
 
-enum Role {
-  ADMIN
-  DRIVER
-}
-
-enum MessageType {
-  INFO
-  REQUEST
+enum weatherType {
+  SUNNY
+  CLOUDY
+  RAINY
+  SNOWY
 }
 
 model User {
-  id        String @id @default(uuid())
-  email     String @unique
-  password  String
-  firstName String
-  lastName  String
+  id       String   @id @default(uuid())
+  email    String   @unique
+  password String
+  name     String
+  joinDate DateTime @default(now())
 
-  reports       Report[]
-  notifications Notifications[]
-  role          Role            @default(ADMIN)
-
-  drivers        Driver[]
-  cars           Car[]
-  driverToAdmins DriverToAdmin[]
-}
-
-model Driver {
-  id String @id @default(uuid())
-
-  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId String?
-
-  cars Car[]
-
-  driverToAdmins DriverToAdmin[]
-}
-
-model DriverToAdmin {
-  driver   Driver @relation(fields: [driverId], references: [id], onDelete: Cascade)
-  driverId String
-
-  admin   User   @relation(fields: [adminId], references: [id], onDelete: Cascade)
-  adminId String
-
-  @@id(name: "DriverAdminId", [driverId, adminId])
+  cars          Car[]
+  trips         Trip[]
+  fuelExpences  FuelExpence[]
+  notifications Notification[]
 }
 
 model Car {
-  id       String     @id @default(uuid())
-  name     String
-  number   String
-  year     String
-  status   CarStatues @default(READY)
-  imageUrl String
-  reports  Report[]
+  id                String    @id @default(uuid())
+  name              String
+  number            String
+  millage           Int
+  lastMaintanceDate DateTime?
+  nextMaintance     DateTime?
+  consumption       Float
 
-  driver   Driver @relation(fields: [driverId], references: [id])
-  driverId String
+  user   User?   @relation(fields: [userId], references: [id])
+  userId String?
 
+  fuelExpencess FuelExpence[]
+  trips         Trip[]
+  notifications Notification[]
+}
+
+model FuelExpence {
+  id             String   @id @default(uuid())
+  cost           Int
+  currentMillage Int
+  liters         Float
+  fullTank       Boolean
+  date           DateTime @default(now())
+
+  car   Car?    @relation(fields: [carId], references: [id], onDelete: Cascade)
+  carId String?
+
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String?
+}
+
+model Trip {
+  id String @id @default(uuid())
+
+  date         DateTime    @default(now())
+  startPoint   String
+  endPoint     String
+  startMillage Int
+  endMillage   Int
+  duration     Int
+  fuelWaste    Float
+  fuelCost     Int
+  message      String?
+  rating       Int         @default(5)
+  routeType    routeType   @default(CITY)
+  weather      weatherType @default(SUNNY)
+
+  car    Car     @relation(fields: [carId], references: [id])
+  carId  String
   user   User?   @relation(fields: [userId], references: [id])
   userId String?
 }
 
-model Report {
-  id      String   @id @default(uuid())
-  name    String
-  date    DateTime @default(now())
-  fileUrl String?
+model Notification {
+  id       String   @id @default(uuid())
+  date     DateTime @default(now())
+  title    String
+  message  String
+  isReaded Boolean
 
-  reportedCar Car    @relation(fields: [carId], references: [id], onDelete: NoAction)
-  carId       String
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
 
-  driver        User            @relation(fields: [userId], references: [id], onDelete: NoAction)
-  userId        String
-  notifications Notifications[]
-}
-
-model Notifications {
-  id      String @id @default(uuid())
-  title   String
-  message String
-
-  reciver  User   @relation(fields: [userId], references: [id])
-  userId   String
-  report   Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
-  reportId String
-
-  type MessageType @default(INFO)
+  car   Car    @relation(fields: [carId], references: [id])
+  carId String
 }
