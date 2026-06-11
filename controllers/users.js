@@ -125,7 +125,7 @@ const changePassword = async (req, res) => {
 
     const isPasswordCorrect = await bcrypt.compare(
       currentPassword,
-      req.user.password
+      req.user.password,
     );
 
     if (!isPasswordCorrect) {
@@ -151,10 +151,44 @@ const changePassword = async (req, res) => {
   }
 };
 
+const removeUser = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    await prisma.user.delete({
+      where: {
+        id,
+      },
+    });
+
+    res.status(200).json({ message: "success" });
+  } catch (error) {
+    console.log(error);
+
+    res.status(500).json({ message: "Unknown server error" });
+  }
+};
+
+const getAllUsers = async (req, res) => {
+  try {
+    const users = await prisma.user.findMany({
+      include: {
+        trips: true,
+      },
+    });
+
+    res.status(200).json(users);
+  } catch (error) {
+    res.status(500).json({ message: "Unknown server error" });
+  }
+};
+
 module.exports = {
   register,
   login,
   current,
   edit,
   changePassword,
+  getAllUsers,
+  removeUser,
 };

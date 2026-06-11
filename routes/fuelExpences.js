@@ -12,7 +12,7 @@ const {
 } = require("../controllers/fuelExpences");
 
 router.get("/", auth, getFuelExpence);
-router.post("/", auth, createFuelExpence);
+router.post("/", auth, fileMiddleware.single("file"), createFuelExpence);
 router.put("/:id", auth, editFuelExpence);
 router.delete("/:id", auth, removeFuelExpence);
 router.get("/fuelExpence/:carId", auth, getTotalFuelExpenceForCar);

@@ -13,6 +13,8 @@ const createCar = async (req, res) => {
     } = req.body;
     const file = req.file;
 
+    console.log(file);
+
     const isExist = await prisma.car.findFirst({
       where: {
         number,
@@ -36,6 +38,7 @@ const createCar = async (req, res) => {
           nextMaintance,
           consumption: Number(consumption),
           userId: req.user.id,
+          imageUrl: url,
         },
       });
 

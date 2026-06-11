@@ -20,12 +20,19 @@ enum weatherType {
   SNOWY
 }
 
+enum userRole {
+  ADMIN
+  DRIVER
+}
+
 model User {
   id       String   @id @default(uuid())
   email    String   @unique
   password String
   name     String
   joinDate DateTime @default(now())
+
+  role userRole @default(DRIVER)
 
   cars          Car[]
   trips         Trip[]
@@ -41,8 +48,9 @@ model Car {
   lastMaintanceDate DateTime?
   nextMaintance     DateTime?
   consumption       Float
+  imageUrl          String?
 
-  user   User?   @relation(fields: [userId], references: [id])
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String?
 
   fuelExpencess FuelExpence[]
@@ -57,6 +65,7 @@ model FuelExpence {
   liters         Float
   fullTank       Boolean
   date           DateTime @default(now())
+  fileUrl        String?
 
   car   Car?    @relation(fields: [carId], references: [id], onDelete: Cascade)
   carId String?
@@ -80,10 +89,11 @@ model Trip {
   rating       Int         @default(5)
   routeType    routeType   @default(CITY)
   weather      weatherType @default(SUNNY)
+  fileUrl      String?
 
   car    Car     @relation(fields: [carId], references: [id])
   carId  String
-  user   User?   @relation(fields: [userId], references: [id])
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String?
 }
 
@@ -94,9 +104,9 @@ model Notification {
   message  String
   isReaded Boolean
 
-  user   User   @relation(fields: [userId], references: [id])
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String
 
-  car   Car    @relation(fields: [carId], references: [id])
+  car   Car    @relation(fields: [carId], references: [id], onDelete: Cascade)
   carId String
 }

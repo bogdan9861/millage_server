@@ -6,6 +6,8 @@ const auth = async (req, res, next) => {
     const token = req.headers.authorization.split(" ")[1];
     const decoded = jwt.decode(token, process.env.SECRET);
 
+    console.log(decoded);
+
     const user = await prisma.user.findFirst({
       where: {
         id: decoded.id,

@@ -1,8 +1,15 @@
 const { prisma } = require("../prisma/prisma.client");
+const uploadFile = require("../utlls/uploadFile");
 
 const createFuelExpence = async (req, res) => {
   try {
     const { cost, currentMillage, liters, fullTank, date, carId } = req.body;
+
+    console.log(req?.file);
+
+    if (!req?.file?.path) {
+      return res.status(400).json({ message: "Прикрепите чек" });
+    }
 
     const car = await prisma.car.findFirst({
       where: {
@@ -19,22 +26,31 @@ const createFuelExpence = async (req, res) => {
       });
     }
 
-    const fuelExpence = await prisma.fuelExpence.create({
-      data: {
-        cost: Number(cost),
-        currentMillage: Number(currentMillage),
-        liters: Number(liters),
-        fullTank: Boolean(Number(fullTank)),
-        date,
-        carId,
-        userId: req.user.id,
-      },
-      include: {
-        car: true,
-      },
-    });
+    uploadFile(req?.file?.path)
+      .then(async ({ url }) => {
+        const fuelExpence = await prisma.fuelExpence.create({
+          data: {
+            cost: Number(cost),
+            currentMillage: Number(currentMillage),
+            liters: Number(liters),
+            fullTank: Boolean(Number(fullTank)),
+            date: new Date(date).toISOString(),
+            carId,
+            userId: req.user.id,
+            fileUrl: url,
+          },
+          include: {
+            car: true,
+          },
+        });
 
-    res.status(200).json(fuelExpence);
+        return res.status(200).json(fuelExpence);
+      })
+      .catch((e) => {
+        console.log(e);
+
+        return res.status(500).json({ message: "Failed to upload file" });
+      });
   } catch (error) {
     console.log(error);
 
