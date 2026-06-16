@@ -45,5 +45,6 @@ app.use("/api/trips", require("./routes/trips"));
 app.use("/api/fuel", require("./routes/fuelExpences"));
 app.use("/api/notifications", require("./routes/notifications"));
 app.use("/api/statistics", require("./routes/statistics"));
+app.use("/api/reports", require("./routes/report"));
 
 module.exports = app;

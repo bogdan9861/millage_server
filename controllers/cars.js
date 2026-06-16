@@ -152,9 +152,24 @@ const getCars = async (req, res) => {
   }
 };
 
+const getAllCars = async (req, res) => {
+  try {
+    const cars = await prisma.car.findMany({
+      include: {
+        odometrReports: true,
+      },
+    });
+
+    res.status(200).json(cars);
+  } catch (error) {
+    res.status(500).json({ message: "Unknown server error" });
+  }
+};
+
 module.exports = {
   createCar,
   editCar,
   removeCar,
   getCars,
+  getAllCars,
 };

@@ -23,6 +23,7 @@ enum weatherType {
 enum userRole {
   ADMIN
   DRIVER
+  MANAGER
 }
 
 model User {
@@ -53,9 +54,20 @@ model Car {
   user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String?
 
-  fuelExpencess FuelExpence[]
-  trips         Trip[]
-  notifications Notification[]
+  fuelExpencess  FuelExpence[]
+  trips          Trip[]
+  notifications  Notification[]
+
+  odometrReports OdometrReport[]
+}
+
+model OdometrReport {
+  id String @id @default(uuid())
+
+  imageUrl String
+
+  car   Car?    @relation(fields: [carId], references: [id])
+  carId String
 }
 
 model FuelExpence {
